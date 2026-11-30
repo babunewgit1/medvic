@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Cargo Charter Search Bar</title>
+      <link rel="stylesheet" href="cargo_style.css" />
+      <!-- Demo page only. In Webflow the site's own font is used. -->
+      <style>
+         body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: #f4f6f8;
+         }
+         .demo-section {
+            padding: 80px 20px 120px;
+         }
+         .demo-section--banner {
+            background: linear-gradient(#ddf1fc, #eef3f6);
+         }
+         .demo-container {
+            max-width: 1445px;
+            margin: 0 auto;
+         }
+         .demo-title {
+            margin: 0 0 24px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+         }
+      </style>
+      <script src="https://cdn.jsdelivr.net/npm/algoliasearch@4.14.3/dist/algoliasearch.umd.js"></script>
+      <script src="cargo_landing_page.js" defer></script>
+   </head>
+   <body>
+      <div class="demo-section demo-section--banner">
+         <div class="demo-container">
+            <h1 class="demo-title">When Your Cargo Can't Wait for Scheduled Freight</h1>
+            <!-- ============ SEARCH BAR: copy for every bar on the page ============ -->
+            <section class="cargo_charter_search">
+               <div class="grpc_wrapper">
+                  <form class="jt-search" novalidate>
+                     <div class="jt-search__body">
+                        <div class="jt-search__fields"></div>
+
+                        <div class="jt-search__end">
+                           <button class="jt-search__submit" type="submit">Search Cargo Aircraft</button>
+                        </div>
+                     </div>
+                  </form>
+               </div>
+            </section>
+            <!-- ============ END SEARCH BAR ============ -->
+         </div>
+      </div>
+
+      <div class="demo-section">
+         <div class="demo-container">
+            <h2 class="demo-title">Ready to Move Your Cargo?</h2>
+            <section class="cargo_charter_search">
+               <div class="grpc_wrapper">
+                  <form class="jt-search" novalidate>
+                     <div class="jt-search__body">
+                        <div class="jt-search__fields"></div>
+
+                        <div class="jt-search__end">
+                           <button class="jt-search__submit" type="submit">Search Cargo Aircraft</button>
+                        </div>
+                     </div>
+                  </form>
+               </div>
+            </section>
+         </div>
+      </div>
+
+      <!-- ============ CARGO POPUP: copy once per page (one popup serves every search bar) ============ -->
+      <div class="jt-popup" hidden role="dialog" aria-modal="true" aria-label="Tell us about the shipment">
+         <div class="jt-popup__dialog" tabindex="-1">
+            <button class="jt-popup__close" type="button" data-popup-close aria-label="Close">
+               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2 2l14 14M16 2 2 16" />
+               </svg>
+            </button>
+
+            <form class="jt-popup__form" novalidate>
+               <h2 class="jt-popup__title">Tell us about <strong>the shipment</strong></h2>
+               <p class="jt-popup__subtitle">We'll use these details to identify the most appropriate aircraft and charter options.</p>
+
+               <div class="jt-popup__divider"><span>Routing <b>+</b></span></div>
+               <!-- City, airport, date and time fields are built by the script in each data-slot -->
+               <div class="jt-popup__grid">
+                  <div data-slot="pickup-city" data-required></div>
+                  <div data-slot="origin-airport"></div>
+                  <div data-slot="destination-city" data-required></div>
+                  <div data-slot="destination-airport"></div>
+               </div>
+               <div class="jt-popup__grid">
+                  <div data-slot="ready-date" data-required></div>
+                  <div data-slot="delivery-date" data-required></div>
+                  <div data-slot="delivery-time" data-required></div>
+                  <div class="jt-field jt-select is-required" data-name="cargo_schedule_flexibility">
+                     <span class="jt-field__label">Schedule Flexibility</span>
+                     <button class="jt-field__box" type="button" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="jt-field__value is-placeholder">Select</span>
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">Exact schedule required</li>
+                        <li class="jt-option">±1 hour</li>
+                        <li class="jt-option">±3 hours</li>
+                        <li class="jt-option">Flexible day</li>
+                     </ul>
+                  </div>
+               </div>
+
+               <div class="jt-popup__divider"><span>Cargo <b>+</b></span></div>
+               <div class="jt-popup__grid">
+                  <div class="jt-field jt-select is-required jt-field--wide2" data-name="cargo_type">
+                     <span class="jt-field__label">Commodity / Cargo Type</span>
+                     <button class="jt-field__box" type="button" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="jt-field__value is-placeholder">Select</span>
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">Automotive</li>
+                        <li class="jt-option">Aerospace / AOG</li>
+                        <li class="jt-option">Industrial Equipment</li>
+                        <li class="jt-option">Machinery</li>
+                        <li class="jt-option">Oil &amp; Gas / Energy</li>
+                        <li class="jt-option">Electronics</li>
+                        <li class="jt-option">Pharmaceutical / Healthcare</li>
+                        <li class="jt-option">Perishable Goods</li>
+                        <li class="jt-option">Humanitarian / Relief</li>
+                        <li class="jt-option">Event / Production Equipment</li>
+                        <li class="jt-option">High-Value Cargo</li>
+                        <li class="jt-option">General Freight</li>
+                        <li class="jt-option">Other</li>
+                     </ul>
+                  </div>
+                  <div data-slot="total-pieces" data-required></div>
+                  <div data-slot="total-weight" data-required></div>
+               </div>
+
+               <div class="jt-popup__divider"><span>Dimensions <b>+</b></span></div>
+               <!-- One row per piece type; the script builds the rows -->
+               <div class="jt-dims" data-dims></div>
+               <button class="jt-add-piece" type="button" data-add-piece>+ Add another piece</button>
+
+               <div class="jt-handling">
+                  <span class="jt-handling__label">Special Handling</span>
+                  <div class="jt-checks">
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Oversized / Outsized" /><span>Oversized / Outsized</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Dangerous Goods" /><span>Dangerous Goods</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Temperature Controlled" /><span>Temperature Controlled</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="High Value" /><span>High Value</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Fragile" /><span>Fragile</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Live Animals" /><span>Live Animals</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Security Escort" /><span>Security Escort</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Forklift Required" /><span>Forklift Required</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Crane Required" /><span>Crane Required</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Ramp Loading Required" /><span>Ramp Loading Required</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Perishable" /><span>Perishable</span></label>
+                  <label class="jt-check"><input type="checkbox" name="cargo_special_handling" value="Unknown" /><span>Unknown</span></label>
+                  </div>
+               </div>
+               <div class="jt-field jt-field--text jt-un">
+                  <input class="jt-field__box jt-field__control" type="text" name="cargo_un_number_class_packing" placeholder="UN Number, Class and Packing Group if known" aria-label="UN Number, Class and Packing Group if known" />
+               </div>
+
+               <div class="jt-popup__divider"><span>Document Upload <b>+</b></span></div>
+               <div class="jt-upload" data-upload>
+                  <h3 class="jt-upload__title">Upload <strong>cargo details</strong></h3>
+                  <p class="jt-upload__text">Packing list, dimensions, photos, drawings, dangerous goods declaration or other relevant documentation.</p>
+                  <div class="jt-upload__zone">
+                     <span>Drag files here or <button class="jt-upload__pick" type="button" data-upload-pick>Upload</button></span>
+                     <span class="jt-upload__types">PDF / XLSX / XLS / CSV / JPG / PNG / DOCX</span>
+                  </div>
+               </div>
+
+               <div class="jt-popup__divider"><span>Contact Details <b>+</b></span></div>
+               <div class="jt-popup__grid">
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">First Name</span>
+                     <input class="jt-field__box jt-field__control" type="text" name="cargo_contact_first_name" placeholder="Type" autocomplete="given-name" />
+                  </div>
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Last Name</span>
+                     <input class="jt-field__box jt-field__control" type="text" name="cargo_contact_last_name" placeholder="Type" autocomplete="family-name" />
+                  </div>
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Company / Organization</span>
+                     <input class="jt-field__box jt-field__control" type="text" name="cargo_contact_company" placeholder="Type" autocomplete="organization" />
+                  </div>
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Business Email</span>
+                     <input class="jt-field__box jt-field__control" type="email" name="cargo_contact_business_email" placeholder="Type" autocomplete="email" />
+                  </div>
+                  <div class="jt-field jt-field--phone is-required" data-default-country="US">
+                     <span class="jt-field__label">Phone</span>
+                     <div class="jt-phone">
+                        <button class="jt-phone__code" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code">
+                           <img class="jt-phone__flag" alt="" width="20" height="14" />
+                           <span class="jt-phone__dial">+1</span>
+                        </button>
+                        <input class="jt-phone__input" type="tel" name="cargo_contact_phone" autocomplete="tel-national" aria-label="Phone number" />
+                     </div>
+                     <div class="jt-dd jt-dd--find"></div>
+                  </div>
+                  <div class="jt-field jt-field--country is-required" data-name="cargo_contact_country">
+                     <span class="jt-field__label">Country</span>
+                     <button class="jt-field__box" type="button" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="jt-field__value is-placeholder">Select</span>
+                     </button>
+                     <div class="jt-dd jt-dd--find"></div>
+                  </div>
+                  <div class="jt-field jt-select" data-name="cargo_how_urgent">
+                     <span class="jt-field__label">How urgent is this shipment?</span>
+                     <button class="jt-field__box" type="button" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="jt-field__value is-placeholder">Select</span>
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">Aircraft required immediately</li>
+                        <li class="jt-option">Within 24 hours</li>
+                        <li class="jt-option">Within 48 hours</li>
+                        <li class="jt-option">Within 7 days</li>
+                        <li class="jt-option">Future / planned movement</li>
+                     </ul>
+                  </div>
+                  <div class="jt-field jt-select" data-name="cargo_is_this_recurring_shipment">
+                     <span class="jt-field__label">Is this a recurring requirement?</span>
+                     <button class="jt-field__box" type="button" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="jt-field__value is-placeholder">Select</span>
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">One shipment</li>
+                        <li class="jt-option">Potential repeat shipments</li>
+                        <li class="jt-option">Regular route</li>
+                        <li class="jt-option">Contract requirement</li>
+                     </ul>
+                  </div>
+               </div>
+
+               <label class="jt-consent">
+                  <input class="jt-consent__input" type="checkbox" name="consent" />
+                  <span class="jt-consent__box" aria-hidden="true"></span>
+                  <span class="jt-consent__text">By submitting this request, you authorize Jettly to contact you regarding your charter requirements.</span>
+               </label>
+
+               <button class="jt-popup__submit" type="submit" aria-disabled="true">Request Cargo Charter Options</button>
+            </form>
+         </div>
+      </div>
+      <!-- ============ END CARGO POPUP ============ -->
+   </body>
+</html>

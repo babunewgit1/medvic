@@ -1,0 +1,2186 @@
+/* =========================================================
+   Jettly Cargo Charter search bar and Cargo popup
+   (based on the Group Charter styles; Cargo-only parts are at the end)
+   - No fixed width: the bar and the popup fill whatever box they sit in.
+   - Every class starts with "jt-" so nothing clashes with Webflow classes.
+   - The font is inherited from the page (the Webflow site font).
+   - All values are written directly (no CSS variables).
+
+   Search bar: base box, reset for buttons and paragraphs inside it.
+   .is-active is added while a dropdown is open, to lift the bar above the page.
+   ========================================================= */
+.jt-search {
+   position: relative;
+   box-sizing: border-box;
+   width: 100%;
+   padding: 15px 12px 12px;
+   background: #ffffff;
+   border-radius: 10px;
+   box-shadow: 0 10px 40px rgba(30, 60, 100, 0.08);
+   color: #1e1e1e;
+   font-family: inherit;
+   text-align: left;
+}
+
+.jt-search *,
+.jt-search *::before,
+.jt-search *::after {
+   box-sizing: border-box;
+}
+
+.jt-search.is-active {
+   z-index: 100;
+}
+
+.jt-search button {
+   font-family: inherit;
+   cursor: pointer;
+}
+
+.jt-search p {
+   margin: 0;
+}
+
+/* ---------- Trip type tabs ----------
+   One Way / Round Trip with a round dot; aria-pressed="true" marks the active tab. */
+.jt-search__tabs {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 10px 32px;
+   margin-bottom: 14px;
+}
+
+.jt-tab {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   padding: 0;
+   border: 0;
+   background: none;
+   color: #1e1e1e;
+   font-size: 16px;
+   font-weight: 700;
+   line-height: 1.2;
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+}
+
+.jt-tab::before {
+   content: "";
+   width: 15px;
+   height: 15px;
+   flex: none;
+   border-radius: 50%;
+   background: #727272;
+}
+
+.jt-tab[aria-pressed="true"] {
+   color: #ff5d47;
+}
+
+.jt-tab[aria-pressed="true"]::before {
+   background: #ff5d47;
+}
+
+/* ---------- Layout ----------
+   Fields on the left, Search button on the right. All fields sit in one row
+   (.jt-trip-row). Return Date and Return Time only show for Round Trip. */
+.jt-search__body {
+   display: flex;
+   align-items: flex-start;
+   gap: 10px;
+}
+
+.jt-search__fields {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   gap: 10px;
+   min-width: 0;
+}
+
+.jt-trip-row {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+}
+
+.jt-search__end {
+   display: flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 10px;
+}
+
+.jt-field {
+   position: relative;
+   flex: 1 1 0;
+   min-width: 0;
+}
+
+.jt-field--from,
+.jt-field--to {
+   flex-grow: 1.1;
+}
+
+/* While the four fields share one row (992px and up), When and Cargo Weight
+   get fixed widths that fit their longest text ("Dec 31, 2026",
+   "640,000 kg (1,411,000 lbs)"); Pickup and Delivery share the rest. */
+@media (min-width: 992px) {
+   .jt-trip-row .jt-field--when {
+      flex: 0 0 200px;
+   }
+
+   .jt-trip-row .jt-field--weight {
+      flex: 0 0 300px;
+   }
+}
+
+.jt-field--return,
+.jt-field--return-time {
+   display: none;
+}
+
+.jt-search[data-trip="round_trip"] .jt-field--return,
+.jt-search[data-trip="round_trip"] .jt-field--return-time {
+   display: block;
+}
+
+.jt-field--pax {
+   flex: 0 0 125px;
+}
+
+/* ---------- Field box ----------
+   Label on top, value or input below. Hover, open, keyboard focus and the red
+   error state (.has-error) all change the box border and label colour. */
+.jt-field__box {
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   gap: 2px;
+   width: 100%;
+   height: 60px;
+   margin: 0;
+   padding: 8px 19px;
+   border: 1px solid #cfcfcf;
+   border-radius: 6px;
+   background: #ffffff;
+   color: #1e1e1e;
+   text-align: left;
+   cursor: pointer;
+   transition: border-color 0.15s ease;
+}
+
+.jt-field__box:hover,
+.jt-field.is-open .jt-field__box {
+   border-color: #1e1e1e;
+}
+
+.jt-field__box:focus-visible {
+   outline: 2px solid #ff5d47;
+   outline-offset: 2px;
+}
+
+.jt-field__label {
+   display: block;
+   font-size: 14px;
+   font-weight: 700;
+   line-height: 1.2;
+   text-transform: uppercase;
+   white-space: nowrap;
+}
+
+.jt-field__value,
+.jt-field__input {
+   display: block;
+   width: 100%;
+   min-width: 0;
+   margin: 0;
+   padding: 0;
+   overflow: hidden;
+   border: 0;
+   background: transparent;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 16px;
+   font-weight: 400;
+   line-height: 1.3;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   outline: 0;
+   box-shadow: none;
+}
+
+.jt-field__input::placeholder,
+.jt-field__value.is-placeholder {
+   color: #7a7a7a;
+   opacity: 1;
+}
+
+.jt-field.has-error .jt-field__box {
+   border-color: #e5484d;
+}
+
+.jt-field.has-error .jt-field__label {
+   color: #e5484d;
+}
+
+/* ---------- Search button ----------
+   Orange button that never wraps its text. .cargo_charter_search is the Webflow
+   section wrapper, spaced from the content above. */
+.jt-search__submit {
+   flex: 0 0 auto;
+   min-width: 240px;
+   height: 60px;
+   padding: 0 28px;
+   border: 0;
+   border-radius: 6px;
+   background: #ff5d47;
+   color: #ffffff;
+   font-size: 17px;
+   font-weight: 700;
+   letter-spacing: 0.02em;
+   text-transform: uppercase;
+   white-space: nowrap;
+   transition: filter 0.15s ease;
+}
+
+.jt-search__submit:hover {
+   filter: brightness(0.95);
+}
+
+.cargo_charter_search {
+   margin-top: 30px;
+}
+
+/* ---------- Dropdown base ----------
+   Every dropdown panel hangs under its field and shows while the field has
+   .is-open. .jt-dd__done is the shared "Done" button. */
+.jt-dd {
+   position: absolute;
+   top: calc(100% + 1px);
+   left: 0;
+   z-index: 50;
+   display: none;
+   border: 1px solid #d3d3d5;
+   border-radius: 10px;
+   background: #ffffff;
+   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+   text-align: left;
+}
+
+.jt-field.is-open .jt-dd {
+   display: block;
+}
+
+.jt-dd__done {
+   display: block;
+   width: 100%;
+   height: 60px;
+   margin: 10px 0 0;
+   padding: 0;
+   border: 0;
+   border-radius: 10px;
+   background: #ff5d47;
+   color: #ffffff;
+   font-size: 18px;
+   font-weight: 600;
+   line-height: 1;
+}
+
+/* ---------- Location dropdown (From / To) ----------
+   "Recommended" or "Airports" heading, then a list of results with a pin icon,
+   place, airport name and airport code. .is-active is the keyboard-highlighted row.
+   .jt-loc__loading shows a spinner while airports are being fetched. */
+.jt-dd--location {
+   width: 400px;
+   max-width: calc(100vw - 32px);
+   overflow: hidden;
+}
+
+.jt-loc__head {
+   padding: 16px 20px 12px;
+   border-bottom: 1px solid #e9e9e9;
+   color: #1e1e1e;
+   font-size: 14px;
+}
+
+.jt-loc__list {
+   max-height: 340px;
+   margin: 0;
+   padding: 0 20px;
+   overflow-y: auto;
+   list-style: none;
+   scrollbar-width: thin;
+   scrollbar-color: #ff5d47 #eaeaea;
+}
+
+.jt-loc__item {
+   display: grid;
+   grid-template-columns: 20px minmax(0, 1fr) auto;
+   align-items: start;
+   gap: 4px 10px;
+   padding: 12px 0;
+   border-bottom: 1px solid #e9e9e9;
+   cursor: pointer;
+}
+
+.jt-loc__item:last-child {
+   border-bottom: 0;
+}
+
+.jt-loc__item:hover,
+.jt-loc__item.is-active {
+   background: #fafafa;
+   box-shadow:
+      -20px 0 0 #fafafa,
+      20px 0 0 #fafafa;
+}
+
+.jt-loc__item svg {
+   margin-top: 2px;
+   color: #1e1e1e;
+}
+
+.jt-loc__title {
+   display: block;
+   overflow: hidden;
+   font-size: 15px;
+   font-weight: 700;
+   line-height: 1.3;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.jt-loc__sub {
+   display: block;
+   margin-top: 4px;
+   color: #444444;
+   font-size: 14px;
+   line-height: 1.3;
+}
+
+.jt-loc__code {
+   color: #1e1e1e;
+   font-size: 14px;
+   line-height: 1.3;
+}
+
+.jt-loc__message {
+   padding: 16px 0;
+   color: #7a7a7a;
+   font-size: 14px;
+}
+
+.jt-loc__loading {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+}
+
+.jt-loc__spinner {
+   flex: 0 0 auto;
+   width: 16px;
+   height: 16px;
+   border: 2px solid #e5e5e5;
+   border-top-color: #ff5d47;
+   border-radius: 50%;
+   animation: jt-spin 0.7s linear infinite;
+}
+
+@keyframes jt-spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+/* =========================================================
+   Calendar (Figma "Date" / "Return Date" frames)
+   Panel 400 x 635, content 360 wide with 20px sides. Scrollable list of months
+   with a thin 3px scrollbar (Firefox gets scrollbar-width instead). 7-column day
+   grid of 36px boxes: past days are greyed out with a not-allowed cursor and
+   cannot be picked; the picked day is filled.
+   ========================================================= */
+.jt-dd--date {
+   top: calc(100% - 1px);
+   left: 50%;
+   width: 400px;
+   padding: 21px 19px 23px;
+   transform: translateX(-50%);
+}
+
+.jt-cal__eyebrow {
+   color: #1e1e1e;
+   font-size: 13px;
+   font-weight: 400;
+   line-height: 16px;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+}
+
+.jt-cal__title {
+   margin-top: 5px !important;
+   padding-bottom: 17px;
+   border-bottom: 1px solid #e9e9e9;
+   color: #1e1e1e;
+   font-size: 17px;
+   font-weight: 600;
+   line-height: 20px;
+}
+
+.jt-cal__scroll {
+   max-height: 460px;
+   margin-right: -12px;
+   padding-right: 9px;
+   overflow-y: auto;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+   .jt-cal__scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #ff5d47 #eaeaea;
+   }
+}
+
+.jt-cal__scroll::-webkit-scrollbar {
+   width: 3px;
+}
+
+.jt-cal__scroll::-webkit-scrollbar-track {
+   border-radius: 3px;
+   background: #eaeaea;
+}
+
+.jt-cal__scroll::-webkit-scrollbar-thumb {
+   border-radius: 3px;
+   background: #ff5d47;
+}
+
+.jt-cal__month-title {
+   margin: 14px 0 10px !important;
+   color: #1e1e1e;
+   font-size: 16px;
+   font-weight: 600;
+   line-height: 16px;
+}
+
+.jt-cal__month:first-child .jt-cal__month-title {
+   margin-top: 24px !important;
+}
+
+.jt-cal__grid {
+   display: grid;
+   grid-template-columns: repeat(7, 36px);
+   grid-template-rows: 17px;
+   grid-auto-rows: 36px;
+   justify-content: space-between;
+   align-items: center;
+   row-gap: 8px;
+   width: 360px;
+   max-width: 100%;
+   padding: 16px 14px;
+   border-radius: 10px;
+   background: #f3f3f3;
+}
+
+.jt-cal__weekday {
+   align-self: start;
+   height: 17px;
+   color: #1e1e1e;
+   font-size: 14px;
+   font-weight: 400;
+   line-height: 17px;
+   text-align: center;
+   text-transform: uppercase;
+}
+
+.jt-cal__day {
+   width: 36px;
+   height: 36px;
+   margin: 0;
+   padding: 0;
+   border: 1px solid #cdd0d3;
+   border-radius: 8px;
+   background: #f8f8f8;
+   color: #1e1e1e;
+   font-size: 14px;
+   font-weight: 700;
+   line-height: 34px;
+   text-align: center;
+   cursor: pointer;
+}
+
+.jt-cal__day:hover:not(:disabled) {
+   border-color: #262626;
+}
+
+.jt-cal__day:disabled {
+   border-color: #e4e4e4;
+   background: transparent;
+   color: #c2c2c2;
+   font-weight: 400;
+   cursor: not-allowed;
+}
+
+.jt-cal__day.is-selected {
+   border-color: #262626;
+   background: #262626;
+   color: #ffffff;
+}
+
+/* ---------- Time dropdown ----------
+   Time zone select on top, then a scrollable list of times every 30 minutes. */
+.jt-dd--time {
+   right: 0;
+   left: auto;
+   width: 150px;
+   padding: 10px 20px;
+   background: #f3f3f3;
+}
+
+.jt-time__tz {
+   display: block;
+   width: 100%;
+   height: 30px;
+   margin-bottom: 8px;
+   padding: 0 26px 0 12px;
+   border: 1px solid #d3d3d5;
+   border-radius: 6px;
+   background: #ffffff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none' stroke='%231e1e1e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 10px center;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 13px;
+   font-weight: 600;
+   appearance: none;
+   cursor: pointer;
+}
+
+.jt-time__list {
+   display: flex;
+   flex-direction: column;
+   gap: 9px;
+   max-height: 280px;
+   margin: 0 -6px;
+   padding: 0 6px;
+   overflow-y: auto;
+   scrollbar-width: thin;
+   scrollbar-color: #ff5d47 #eaeaea;
+}
+
+.jt-time__option {
+   flex: none;
+   height: 30px;
+   padding: 0;
+   border: 1px solid #d3d3d5;
+   border-radius: 6px;
+   background: #e9e9e9;
+   color: #1e1e1e;
+   font-size: 13px;
+   font-weight: 600;
+}
+
+.jt-time__option:hover {
+   border-color: #262626;
+}
+
+.jt-time__option.is-selected {
+   border-color: #262626;
+   background: #262626;
+   color: #ffffff;
+}
+
+/* ---------- Passenger dropdown ----------
+   Minus / plus counter around a number that can be typed, quick picks 1-5 and
+   a Done button. The round buttons have a fixed size and never shrink, so they
+   stay perfect circles whatever the site font or button styles are. */
+.jt-dd--pax {
+   left: 50%;
+   width: 275px;
+   padding: 18px 16px;
+   text-align: center;
+   transform: translateX(-50%);
+}
+
+.jt-pax__title {
+   font-size: 17px;
+   font-weight: 600;
+}
+
+.jt-pax__counter {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 40px;
+   margin-top: 14px;
+}
+
+.jt-pax__step {
+   display: flex;
+   flex: 0 0 40px;
+   align-items: center;
+   justify-content: center;
+   box-sizing: border-box;
+   width: 40px;
+   min-width: 40px;
+   height: 40px;
+   min-height: 40px;
+   padding: 0;
+   border: 1px solid #1e1e1e;
+   border-radius: 50%;
+   background: #ffffff;
+   color: #1e1e1e;
+   font-size: 22px;
+   line-height: 1;
+   padding-top: 5px;
+}
+
+.jt-pax__step:disabled {
+   border-color: #cdd0d3;
+   color: #b0b0b0;
+   cursor: default;
+}
+
+.jt-pax__number {
+   display: block;
+   width: 90px;
+   margin: 0 auto;
+   padding: 0;
+   border: 0;
+   border-bottom: 1px solid transparent;
+   background: transparent;
+   color: #1e1e1e;
+   font-family: inherit;
+   text-align: center;
+   outline: 0;
+   -moz-appearance: textfield;
+   appearance: textfield;
+   font-size: 28px;
+   font-weight: 700;
+   line-height: 1.1;
+}
+
+.jt-pax__number:focus {
+   border-bottom-color: #ff5d47;
+}
+
+.jt-pax__number::-webkit-outer-spin-button,
+.jt-pax__number::-webkit-inner-spin-button {
+   margin: 0;
+   -webkit-appearance: none;
+}
+
+.jt-pax__unit {
+   display: block;
+   font-size: 13px;
+}
+
+.jt-pax__chips {
+   display: flex;
+   justify-content: space-between;
+   margin-top: 14px;
+}
+
+.jt-pax__chip {
+   flex: 0 0 34px;
+   box-sizing: border-box;
+   width: 34px;
+   min-width: 34px;
+   height: 34px;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: #eeeeee;
+   color: #1e1e1e;
+   font-size: 14px;
+   font-weight: 700;
+}
+
+.jt-pax__chip.is-selected {
+   background: #262626;
+   color: #ffffff;
+}
+
+.jt-dd--pax .jt-dd__done {
+   height: 40px;
+   margin-top: 12px;
+   border-radius: 8px;
+   font-size: 16px;
+}
+
+/* =========================================================
+   Search bar responsive
+   1440px and below: the Search button moves under the fields, so the four
+   fields have enough width for their text.
+   991px and below: the fields wrap into two columns.
+   767px and below: one field per row, full-width button, and every dropdown
+   takes the full width of its field.
+   ========================================================= */
+@media (max-width: 1440px) {
+   .jt-search__body {
+      flex-direction: column;
+      align-items: stretch;
+   }
+
+   .jt-search__end {
+      justify-content: flex-end;
+   }
+}
+
+@media (max-width: 991px) {
+   .jt-trip-row {
+      flex-wrap: wrap;
+   }
+
+   .jt-trip-row .jt-field {
+      flex: 1 1 calc(50% - 5px);
+   }
+}
+
+@media (max-width: 767px) {
+   .jt-search {
+      padding: 14px 10px 10px;
+   }
+
+   .jt-search__tabs {
+      gap: 10px 18px;
+   }
+
+   .jt-tab {
+      gap: 7px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+   }
+
+   .jt-tab::before {
+      width: 12px;
+      height: 12px;
+   }
+
+   .jt-trip-row .jt-field {
+      flex-basis: 100%;
+   }
+
+   .jt-search__end {
+      flex-direction: column;
+      align-items: stretch;
+   }
+
+   .jt-search__submit {
+      width: 100%;
+      min-width: 0;
+      font-size: 16px;
+   }
+
+   .jt-search .jt-dd {
+      right: 0;
+      left: 0;
+      width: auto;
+      max-width: none;
+      transform: none;
+   }
+
+   .jt-search .jt-dd--date {
+      padding-right: 15px;
+      padding-left: 15px;
+   }
+
+   .jt-search .jt-cal__grid {
+      width: 100%;
+      padding-right: 12px;
+      padding-left: 12px;
+   }
+}
+
+/* =========================================================
+   Cargo popup (Figma "Cargo Charter Secondary Form", 1350 wide)
+   jt-popup-lock stops the page behind from scrolling. The popup is a dark
+   full-screen backdrop with the white dialog, close button, title and subtitle.
+   ========================================================= */
+html.jt-popup-lock {
+   overflow: hidden;
+}
+
+.jt-popup {
+   position: fixed;
+   inset: 0;
+   z-index: 9999;
+   display: none;
+   box-sizing: border-box;
+   padding: 40px 20px;
+   overflow-y: auto;
+   background: rgba(20, 20, 20, 0.55);
+   color: #1e1e1e;
+   font-family: inherit;
+   text-align: left;
+   -webkit-overflow-scrolling: touch;
+}
+
+.jt-popup.is-open {
+   display: block;
+}
+
+.jt-popup *,
+.jt-popup *::before,
+.jt-popup *::after {
+   box-sizing: border-box;
+}
+
+.jt-popup button {
+   font-family: inherit;
+   cursor: pointer;
+}
+
+.jt-popup p {
+   margin: 0;
+}
+
+.jt-popup__dialog {
+   position: relative;
+   width: 100%;
+   max-width: 1350px;
+   margin: 0 auto;
+   padding: 44px 52px 45px 53px;
+   border-radius: 30px;
+   background: #ffffff;
+   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+   outline: 0;
+}
+
+.jt-popup__close {
+   position: absolute;
+   top: 22px;
+   right: 24px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 40px;
+   height: 40px;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: #1e1e1e;
+   transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+}
+
+.jt-popup__close:hover {
+   background: #f3f3f3;
+   color: #ff5d47;
+}
+
+.jt-popup__title {
+   margin: 0;
+   color: #1e1e1e;
+   font-size: 34px;
+   font-weight: 300;
+   line-height: 40px;
+   letter-spacing: 0.04em;
+   text-align: center;
+   text-transform: uppercase;
+}
+
+.jt-popup__title strong {
+   font-weight: 700;
+}
+
+.jt-popup__subtitle {
+   margin-top: 9px !important;
+   font-size: 18px;
+   line-height: 28px;
+   text-align: center;
+}
+
+/* ---------- Section divider ----------
+   "Trip Details +" and "Lead Information +": a line with a pill in the middle. */
+.jt-popup__divider {
+   position: relative;
+   display: flex;
+   justify-content: center;
+   margin: 30px 7px 41px;
+}
+
+.jt-popup__divider::before {
+   content: "";
+   position: absolute;
+   top: 50%;
+   right: 0;
+   left: 0;
+   border-top: 1px solid #cfcfcf;
+}
+
+.jt-popup__divider span {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 12px;
+   height: 35px;
+   padding: 0 26px;
+   border: 1px solid #cfcfcf;
+   border-radius: 18px;
+   background: #ffffff;
+   font-size: 14px;
+   font-weight: 500;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+   white-space: nowrap;
+}
+
+.jt-popup__divider b {
+   font-size: 20px;
+   font-weight: 600;
+   line-height: 1;
+   letter-spacing: 0;
+}
+
+.jt-popup__grid + .jt-popup__divider {
+   margin-top: 49px;
+   margin-bottom: 46px;
+}
+
+/* ---------- Grids ----------
+   4 columns of 300 x 83 fields. .jt-field--wide spans the full row (Additional
+   Requirements). Return Date and Return Time only show for Round Trip. */
+.jt-popup__grid,
+.jt-popup .jt-trip-row {
+   display: grid;
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+   gap: 16px 15px;
+   align-items: start;
+}
+
+.jt-popup__trip {
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+   margin-bottom: 16px;
+}
+
+.jt-popup .jt-field--wide {
+   grid-column: 1 / -1;
+}
+
+.jt-popup .jt-field--return,
+.jt-popup .jt-field--return-time {
+   display: none;
+}
+
+.jt-popup__form[data-trip="round_trip"] .jt-field--return,
+.jt-popup__form[data-trip="round_trip"] .jt-field--return-time {
+   display: block;
+}
+
+/* ---------- Popup field ----------
+   Label (28) + 5 gap + box (50). Required fields get a red * after the label.
+   Text inputs and the textarea (.jt-field__control) use the same box style. */
+.jt-popup .jt-field {
+   position: relative;
+   min-width: 0;
+   padding-top: 33px;
+}
+
+.jt-popup .jt-field__label {
+   position: absolute;
+   top: 0;
+   left: 0;
+   max-width: 100%;
+   overflow: hidden;
+   color: #1e1e1e;
+   font-size: 17px;
+   font-weight: 500;
+   line-height: 28px;
+   letter-spacing: 0;
+   text-overflow: ellipsis;
+   text-transform: none;
+   white-space: nowrap;
+}
+
+.jt-popup .jt-field.is-required .jt-field__label::after {
+   content: "*";
+   margin-left: 1px;
+   color: #ff5d47;
+   font-size: 14px;
+   vertical-align: top;
+}
+
+.jt-popup .jt-field__box {
+   height: 50px;
+   gap: 0;
+   padding: 0 50px 0 20px;
+   border: 1px solid #5d5d5d;
+   border-radius: 10px;
+   background: #ffffff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231e1e1e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 15px center / 24px 24px;
+}
+
+.jt-popup .jt-field.is-open .jt-field__box {
+   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231e1e1e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 14 5-5 5 5'/%3E%3C/svg%3E");
+}
+
+.jt-popup .jt-select.is-open .jt-field__box,
+.jt-popup .jt-field--country.is-open .jt-field__box {
+   background-color: #f3f3f3;
+}
+
+.jt-popup .jt-field__value,
+.jt-popup .jt-field__input {
+   font-size: 16px;
+   line-height: 20px;
+}
+
+.jt-popup .jt-field__value.is-placeholder,
+.jt-popup .jt-field__input::placeholder,
+.jt-popup .jt-field__control::placeholder,
+.jt-popup .jt-phone__input::placeholder {
+   color: #5d5d5d;
+   opacity: 1;
+}
+
+.jt-popup .jt-field__control {
+   display: block;
+   width: 100%;
+   margin: 0;
+   padding: 0 20px;
+   background-image: none;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 16px;
+   outline: 0;
+   box-shadow: none;
+   appearance: none;
+}
+
+.jt-popup .jt-field__control:focus {
+   border-color: #1e1e1e;
+}
+
+.jt-popup textarea.jt-field__control {
+   height: 170px;
+   padding: 12px 20px;
+   line-height: 24px;
+   resize: none;
+}
+
+/* ---------- Error text and loading state ----------
+   Message under a field when the email or phone fails verification, and the
+   faded submit button while that check runs (aria-busy). */
+.jt-popup .jt-field__error {
+   margin: 6px 0 0 !important;
+   color: #e5484d;
+   font-size: 13px;
+   line-height: 18px;
+}
+
+.jt-popup__submit[aria-busy="true"] {
+   cursor: progress;
+   opacity: 0.7;
+}
+
+/* ---------- Plain dropdown list ----------
+   Group Type, Aircraft Preference, Schedule Flexibility, Baggage and How Soon.
+   The selected option (here and in the country lists) shows a check icon on
+   the right. */
+.jt-popup .jt-dd--select {
+   top: calc(100% + 2px);
+   right: 0;
+   left: 0;
+   max-height: 380px;
+   margin: 0;
+   padding: 0;
+   overflow-y: auto;
+   border: 0;
+   border-radius: 6px;
+   background: #f3f3f3;
+   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+   list-style: none;
+}
+
+.jt-option {
+   padding: 11px 36px 11px 10px;
+   border-bottom: 1px solid #ffffff;
+   color: #1e1e1e;
+   font-size: 14px;
+   line-height: 20px;
+   cursor: pointer;
+   outline: 0;
+}
+
+.jt-option:last-child {
+   border-bottom: 0;
+}
+
+.jt-option:hover,
+.jt-option:focus {
+   background-color: #e9e9e9;
+}
+
+.jt-option.is-selected,
+.jt-find__item.is-selected {
+   background-image: url("https://cdn.prod.website-files.com/6713759f858863c516dbaa19/6a8aae710df595767a65c8dc_check.svg");
+   background-repeat: no-repeat;
+   background-position: right 10px center;
+   background-size: 16px 16px;
+   font-weight: 700;
+}
+
+/* ---------- Dropdown with a search box (Country, Phone code) ----------
+   Search input with an icon, then a scrollable country list. Filtered-out
+   items are hidden; phone code items show a flag. */
+.jt-popup .jt-dd--find {
+   top: calc(100% + 2px);
+   right: 0;
+   left: 0;
+   padding: 6px;
+   border-radius: 6px;
+}
+
+.jt-find {
+   position: relative;
+   margin-bottom: 6px;
+}
+
+.jt-find__input {
+   display: block;
+   width: 100%;
+   height: 32px;
+   padding: 0 32px 0 10px;
+   border: 0;
+   border-radius: 4px;
+   background: #f3f3f3;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 13px;
+   outline: 0;
+}
+
+.jt-find svg {
+   position: absolute;
+   top: 9px;
+   right: 10px;
+   color: #1e1e1e;
+}
+
+.jt-find__list {
+   max-height: 240px;
+   margin: 0;
+   padding: 0 8px 0 0;
+   overflow-y: auto;
+   list-style: none;
+}
+
+.jt-find__list::-webkit-scrollbar {
+   width: 3px;
+}
+
+.jt-find__list::-webkit-scrollbar-track {
+   background: transparent;
+}
+
+.jt-find__list::-webkit-scrollbar-thumb {
+   border-radius: 3px;
+   background: #ff5d47;
+}
+
+.jt-find__item {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   padding: 8px 32px 8px 4px;
+   border-bottom: 1px solid #e9e9e9;
+   color: #1e1e1e;
+   font-size: 13px;
+   line-height: 18px;
+   cursor: pointer;
+   outline: 0;
+}
+
+.jt-find__item[hidden] {
+   display: none;
+}
+
+.jt-find__item:hover,
+.jt-find__item:focus {
+   background-color: #f6f6f6;
+}
+
+.jt-flag {
+   flex: none;
+   width: 18px;
+   height: 13px;
+   border-radius: 2px;
+   object-fit: cover;
+}
+
+/* ---------- Phone ----------
+   Country code button (flag + dialling code) joined to the number input in one
+   box that turns red on error. The button grows with longer codes (e.g. +880),
+   so the code never runs into the arrow. */
+.jt-phone {
+   display: flex;
+   height: 50px;
+   overflow: hidden;
+   border: 1px solid #5d5d5d;
+   border-radius: 10px;
+   background: #ffffff;
+}
+
+.jt-phone:focus-within {
+   border-color: #1e1e1e;
+}
+
+.jt-field--phone.has-error .jt-phone {
+   border-color: #e5484d;
+}
+
+.jt-phone__code {
+   display: flex;
+   flex: 0 0 auto;
+   align-items: center;
+   gap: 8px;
+   min-width: 99px;
+   height: 100%;
+   padding: 0 32px 0 15px;
+   white-space: nowrap;
+   border: 0;
+   background: #f3f3f3
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231e1e1e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 6px center / 22px 22px;
+   color: #1e1e1e;
+   font-size: 15px;
+   font-weight: 600;
+}
+
+.jt-field--phone.is-open .jt-phone__code {
+   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231e1e1e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 14 5-5 5 5'/%3E%3C/svg%3E");
+}
+
+.jt-phone__flag {
+   flex: none;
+   width: 20px;
+   height: 14px;
+   border-radius: 2px;
+   object-fit: cover;
+}
+
+.jt-phone__input {
+   flex: 1 1 auto;
+   min-width: 0;
+   padding: 0 15px;
+   border: 0;
+   background: transparent;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 16px;
+   outline: 0;
+}
+
+/* ---------- Budget slider ----------
+   Two range inputs stacked on one track with an orange fill between the handles.
+   Only the 20px thumbs take clicks; the active handle sits on top. The value
+   labels are placed in px by script.js, and the $0 / $50M end labels hide when
+   a value label covers them. */
+.jt-budget__slider {
+   position: relative;
+   height: 20px;
+   margin-top: 1px;
+}
+
+.jt-budget__track {
+   position: absolute;
+   top: 50%;
+   right: 0;
+   left: 0;
+   height: 5px;
+   margin-top: -2.5px;
+   border-radius: 3px;
+   background: #ebebeb;
+}
+
+.jt-budget__fill {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   border-radius: 3px;
+   background: #ff5d47;
+}
+
+.jt-budget__range {
+   position: absolute;
+   top: 0;
+   left: 0;
+   z-index: 2;
+   width: 100%;
+   height: 20px;
+   margin: 0;
+   padding: 0;
+   background: none;
+   pointer-events: none;
+   -webkit-appearance: none;
+   appearance: none;
+}
+
+.jt-budget__range:focus {
+   outline: 0;
+}
+
+.jt-budget__range::-webkit-slider-runnable-track {
+   height: 20px;
+   background: none;
+}
+
+.jt-budget__range::-moz-range-track {
+   height: 20px;
+   background: none;
+}
+
+.jt-budget__range::-webkit-slider-thumb {
+   width: 20px;
+   height: 20px;
+   border: 1px solid #5d5d5d;
+   border-radius: 50%;
+   background: #ffffff;
+   cursor: grab;
+   pointer-events: auto;
+   -webkit-appearance: none;
+   appearance: none;
+}
+
+.jt-budget__range::-moz-range-thumb {
+   width: 18px;
+   height: 18px;
+   border: 1px solid #5d5d5d;
+   border-radius: 50%;
+   background: #ffffff;
+   cursor: grab;
+   pointer-events: auto;
+}
+
+.jt-budget__range.is-active::-webkit-slider-thumb {
+   background: radial-gradient(circle, #ff5d47 0 5px, #ffffff 5.5px);
+}
+
+.jt-budget__range.is-active::-moz-range-thumb {
+   background: radial-gradient(circle, #ff5d47 0 5px, #ffffff 5.5px);
+}
+
+.jt-budget__range:focus-visible::-webkit-slider-thumb {
+   box-shadow: 0 0 0 3px rgba(255, 93, 71, 0.3);
+}
+
+.jt-budget__labels {
+   position: relative;
+   height: 28px;
+   margin-top: 4px;
+   font-size: 15px;
+   line-height: 28px;
+}
+
+.jt-budget__end {
+   position: absolute;
+   top: 0;
+   color: #5d5d5d;
+   font-size: 14px;
+}
+
+.jt-budget__end--min {
+   left: 0;
+}
+
+.jt-budget__end--max {
+   right: 0;
+}
+
+.jt-budget__end[hidden] {
+   display: none;
+}
+
+.jt-budget__value {
+   position: absolute;
+   top: 0;
+   font-weight: 700;
+   white-space: nowrap;
+}
+
+/* ---------- Submit button and consent ----------
+   The submit button is faded and not clickable (aria-disabled) until the consent
+   box is ticked. The custom checkbox turns orange when ticked and red when the
+   form is submitted without it. */
+.jt-popup__submit {
+   display: block;
+   width: auto;
+   min-width: 430px;
+   max-width: 100%;
+   height: 50px;
+   margin: 21px auto 0;
+   padding: 0 20px;
+   border: 0;
+   border-radius: 10px;
+   background: #ff5d47;
+   color: #ffffff;
+   font-size: 18px;
+   font-weight: 700;
+   letter-spacing: 0.15em;
+   text-transform: uppercase;
+   white-space: nowrap;
+   transition: filter 0.15s ease;
+}
+
+.jt-popup__submit:hover {
+   filter: brightness(0.95);
+}
+
+.jt-popup__submit[aria-disabled="true"] {
+   opacity: 0.5;
+   cursor: not-allowed;
+   filter: none;
+}
+
+.jt-consent {
+   position: relative;
+   display: flex;
+   align-items: flex-start;
+   justify-content: center;
+   gap: 10px;
+   margin-top: 46px;
+   font-size: 15px;
+   line-height: 28px;
+   cursor: pointer;
+}
+
+.jt-consent__input {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   opacity: 0;
+}
+
+.jt-consent__box {
+   flex: none;
+   width: 20px;
+   height: 20px;
+   margin-top: 4px;
+   border: 1.5px solid #5d5d5d;
+   border-radius: 4px;
+   background: #ffffff no-repeat center / 12px 12px;
+}
+
+.jt-consent__input:checked + .jt-consent__box {
+   background-color: #5d5d5d;
+   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.2 4.8 9 10 3.5'/%3E%3C/svg%3E");
+}
+
+.jt-consent__input:focus-visible + .jt-consent__box {
+   outline: 2px solid #ff5d47;
+   outline-offset: 2px;
+}
+
+.jt-consent.has-error .jt-consent__box {
+   border-color: #e5484d;
+}
+
+.jt-consent.has-error .jt-consent__text {
+   color: #e5484d;
+}
+
+/* =========================================================
+   Cargo popup responsive
+   1199px and below: two columns of fields.
+   767px and below: smaller padding and title, one field per row and a
+   full-width submit button.
+   ========================================================= */
+@media (max-width: 1199px) {
+   .jt-popup__grid,
+   .jt-popup .jt-trip-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+@media (max-width: 767px) {
+   .jt-popup {
+      padding: 12px 10px;
+   }
+
+   .jt-popup__dialog {
+      padding: 52px 16px 24px;
+      border-radius: 20px;
+   }
+
+   .jt-popup__close {
+      top: 10px;
+      right: 10px;
+   }
+
+   .jt-popup__title {
+      font-size: 22px;
+      line-height: 28px;
+   }
+
+   .jt-popup__subtitle {
+      font-size: 15px;
+      line-height: 22px;
+   }
+
+   .jt-popup__divider,
+   .jt-popup__grid + .jt-popup__divider {
+      margin: 24px 0;
+   }
+
+   .jt-popup__grid,
+   .jt-popup .jt-trip-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+   }
+
+   .jt-popup__trip {
+      gap: 12px;
+      margin-bottom: 12px;
+   }
+
+   .jt-popup .jt-field__label {
+      font-size: 16px;
+   }
+
+   .jt-popup .jt-dd--select,
+   .jt-popup .jt-dd--find {
+      right: 0;
+      left: 0;
+   }
+
+   .jt-popup__submit {
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      min-height: 50px;
+      white-space: normal;
+      margin-top: 16px;
+      padding: 12px 16px;
+      font-size: 15px;
+      letter-spacing: 0.1em;
+   }
+
+   .jt-consent {
+      justify-content: flex-start;
+      margin-top: 32px;
+      font-size: 14px;
+      line-height: 22px;
+   }
+
+   .jt-consent__box {
+      margin-top: 1px;
+   }
+}
+
+/* =========================================================
+   Cargo additions
+   ========================================================= */
+
+/* ---------- Special handling ----------
+   Tick boxes in a 6-column grid (3 on tablets, 2 on phones). */
+.jt-checks {
+   display: grid;
+   grid-template-columns: repeat(5, max-content);
+   gap: 12px 50px;
+   margin: 0 0 20px;
+   padding: 0 0 0 10px;
+}
+
+.jt-check {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   font-size: 16px;
+   line-height: 28px;
+   cursor: pointer;
+}
+
+.jt-check input {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   opacity: 0;
+}
+
+.jt-check span {
+   display: flex;
+   align-items: flex-start;
+}
+
+.jt-check span::before {
+   content: "";
+   display: block;
+   flex: 0 0 18px;
+   width: 18px;
+   height: 18px;
+   margin: 5px 10px 0 0;
+   border: 1.5px solid #5d5d5d;
+   border-radius: 3px;
+   background: #ffffff no-repeat center / 11px 11px;
+   box-sizing: border-box;
+}
+
+.jt-check input:checked + span::before {
+   background-color: #5d5d5d;
+   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.2 4.8 9 10 3.5'/%3E%3C/svg%3E");
+}
+
+.jt-check input:focus-visible + span::before {
+   outline: 2px solid #ff5d47;
+   outline-offset: 2px;
+}
+
+/* ---------- Counter buttons ----------
+   Round minus / plus buttons and the number, used by the Qty counter. */
+.jt-counter__step {
+   display: flex;
+   flex: 0 0 24px;
+   align-items: center;
+   justify-content: center;
+   box-sizing: border-box;
+   width: 24px;
+   min-width: 24px;
+   height: 24px;
+   padding: 0;
+   border: 1px solid #1e1e1e;
+   border-radius: 50%;
+   background: #ffffff;
+   color: #1e1e1e;
+   font-size: 16px;
+   line-height: 1;
+}
+
+.jt-counter__step:disabled {
+   border-color: #cdd0d3;
+   color: #b0b0b0;
+   cursor: not-allowed;
+}
+
+.jt-counter__value {
+   min-width: 30px;
+   font-size: 20px;
+   font-weight: 600;
+   text-align: center;
+}
+
+/* ---------- Unit dropdown ----------
+   Cargo Weight, Total Weight, Length, Width, Height and Weight. A "Type" box with
+   the unit switch (kg / lbs or cm / in) on top, then the recommended values. The
+   picked value is white with an orange tick. */
+.jt-dd--unit {
+   top: calc(100% - 1px);
+   left: 0;
+   width: 320px;
+   min-width: 100%;
+   padding: 0;
+   overflow: hidden;
+   border-radius: 6px;
+   background: #f3f3f3;
+   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Fields in the last column open their list towards the left, so it stays on screen */
+.jt-search .jt-dd--unit,
+.jt-field--total-weight .jt-dd--unit,
+.jt-field--piece-weight .jt-dd--unit {
+   right: 0;
+   left: auto;
+}
+
+.jt-unit__head {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   margin: 10px;
+   padding: 5px 6px 5px 15px;
+   border-radius: 6px;
+   background: #ffffff;
+}
+
+.jt-unit__input {
+   flex: 1 1 auto;
+   min-width: 0;
+   height: 30px;
+   padding: 0;
+   border: 0;
+   background: transparent;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 14px;
+   outline: 0;
+   appearance: textfield;
+}
+
+.jt-unit__input::-webkit-outer-spin-button,
+.jt-unit__input::-webkit-inner-spin-button {
+   margin: 0;
+   appearance: none;
+}
+
+.jt-unit__input::placeholder {
+   color: #5d5d5d;
+   opacity: 1;
+}
+
+.jt-unit__switch {
+   display: flex;
+   flex: none;
+   gap: 5px;
+}
+
+.jt-unit__btn {
+   width: 40px;
+   height: 30px;
+   padding: 0;
+   border: 1px solid #bdbdbd;
+   border-radius: 4px;
+   background: #ffffff;
+   color: #1e1e1e;
+   font-size: 13px;
+   font-weight: 500;
+   cursor: pointer;
+}
+
+.jt-unit__btn.is-selected {
+   border-color: #8a8a8a;
+   background: #8a8a8a;
+   color: #ffffff;
+}
+
+.jt-unit__label {
+   margin: 0 !important;
+   padding: 4px 19px 8px;
+   border-bottom: 1px solid #ffffff;
+   color: #1e1e1e;
+   font-size: 14px;
+   line-height: 17px;
+}
+
+.jt-unit__list {
+   max-height: 260px;
+   margin: 0;
+   padding: 0;
+   overflow-y: auto;
+   list-style: none;
+}
+
+.jt-unit__item {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 10px;
+   padding: 10px 19px;
+   border-bottom: 1px solid #ffffff;
+   color: #1e1e1e;
+   font-size: 14px;
+   line-height: 19px;
+   cursor: pointer;
+}
+
+.jt-unit__item:hover,
+.jt-unit__item:focus {
+   background: #e9e9e9;
+   outline: 0;
+}
+
+.jt-unit__item.is-selected {
+   background: #ffffff;
+   font-weight: 600;
+}
+
+.jt-unit__item svg {
+   flex: none;
+   color: #ff5d47;
+}
+
+/* ---------- Pieces dropdown note ----------
+   "Maximum 10 pieces per flight" under the title. */
+.jt-pax__note {
+   margin: -6px 0 12px !important;
+   color: #5d5d5d;
+   font-size: 13px;
+   line-height: 18px;
+   text-align: center;
+}
+
+/* ---------- City suggestions ----------
+   Same list as the airport search, one line per city. */
+.jt-city__item .jt-loc__title {
+   align-self: center;
+}
+
+/* ---------- Popup: wide field ----------
+   .jt-field--wide2 spans two grid columns (Commodity / Cargo Type). */
+.jt-popup .jt-field--wide2 {
+   grid-column: span 2;
+}
+
+.jt-popup__grid + .jt-popup__grid {
+   margin-top: 16px;
+}
+
+/* ---------- Dimensions ----------
+   One row per piece type: Qty counter, Length, Width, Height and Weight, and a
+   remove button on every extra row. "+ Add another piece" sits under the rows. */
+.jt-dims__row {
+   position: relative;
+   display: grid;
+   grid-template-columns: 230px repeat(4, minmax(0, 1fr));
+   gap: 16px 18px;
+   align-items: start;
+}
+
+.jt-dims__row + .jt-dims__row {
+   margin-top: 24px;
+   padding-top: 24px;
+   border-top: 1px dashed #d9d9d9;
+}
+
+.jt-qty {
+   position: relative;
+   padding-top: 33px;
+}
+
+.jt-popup .jt-qty .jt-field__label::after {
+   content: "*";
+   margin-left: 1px;
+   color: #ff5d47;
+   font-size: 14px;
+   vertical-align: top;
+}
+
+.jt-qty__row {
+   display: flex;
+   align-items: center;
+   gap: 28px;
+   height: 50px;
+}
+
+.jt-qty .jt-counter__step {
+   flex: 0 0 40px;
+   width: 40px;
+   min-width: 40px;
+   height: 40px;
+   font-size: 22px;
+}
+
+.jt-qty .jt-counter__value {
+   min-width: 24px;
+   font-size: 26px;
+   font-weight: 700;
+}
+
+.jt-dims__remove {
+   position: absolute;
+   top: 24px;
+   right: -4px;
+   width: 26px;
+   height: 26px;
+   padding: 0;
+   border: 1px solid #5d5d5d;
+   border-radius: 50%;
+   background: #ffffff;
+   color: #1e1e1e;
+   font-size: 18px;
+   line-height: 1;
+   cursor: pointer;
+}
+
+.jt-dims__row + .jt-dims__row .jt-dims__remove {
+   top: 30px;
+}
+
+.jt-dims__remove:hover {
+   border-color: #ff5d47;
+   color: #ff5d47;
+}
+
+.jt-add-piece {
+   display: block;
+   margin: 30px auto 40px;
+   padding: 14px 28px;
+   border: 1px solid #ff5d47;
+   border-radius: 6px;
+   background: #ffffff;
+   color: #1e1e1e;
+   font-family: inherit;
+   font-size: 17px;
+   font-weight: 700;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+   cursor: pointer;
+}
+
+.jt-add-piece:hover {
+   background: #fff4f2;
+}
+
+.jt-add-piece[hidden] {
+   display: none;
+}
+
+/* ---------- Special handling block ----------
+   Label with a red *, the tick boxes and the UN number box. The label turns red
+   when nothing is ticked on submit. */
+.jt-handling .jt-handling__label {
+   display: block;
+   margin: 0 0 10px !important;
+   color: #1e1e1e;
+   font-size: 17px;
+   font-weight: 500;
+   line-height: 28px;
+}
+
+.jt-handling .jt-handling__label::after {
+   content: "*";
+   margin-left: 1px;
+   color: #ff5d47;
+   font-size: 14px;
+   vertical-align: top;
+}
+
+.jt-handling.has-error .jt-handling__label {
+   color: #e5484d;
+}
+
+.jt-handling .jt-checks {
+   grid-template-columns: repeat(6, max-content);
+   gap: 8px 30px;
+   padding-left: 0;
+}
+
+.jt-popup .jt-un {
+   width: calc(50% - 8px);
+   margin-top: 10px;
+   padding-top: 0;
+}
+
+.jt-popup .jt-un .jt-field__control {
+   border: 0;
+   background: #f3f3f3;
+}
+
+/* ---------- Document upload ----------
+   Title and text, the dashed drop box (orange outline while a file is dragged
+   over it) and one line per file with a progress bar, percent and a bin icon. */
+.jt-upload {
+   max-width: 790px;
+   margin: 0 auto;
+   text-align: center;
+}
+
+.jt-upload__title {
+   margin: 0 0 12px !important;
+   color: #1e1e1e;
+   font-size: 30px;
+   font-weight: 400;
+   line-height: 1.2;
+   text-transform: uppercase;
+}
+
+.jt-upload__title strong {
+   font-weight: 700;
+}
+
+.jt-upload__text {
+   margin: 0 0 30px !important;
+   font-size: 17px;
+   line-height: 26px;
+}
+
+.jt-upload__zone {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   min-height: 145px;
+   padding: 20px;
+   border: 1.5px dashed #9a9a9a;
+   border-radius: 8px;
+   background: #f3f3f3;
+   font-size: 16px;
+   line-height: 24px;
+}
+
+.jt-upload__zone.is-dragging {
+   border-color: #ff5d47;
+   background: #fff4f2;
+}
+
+.jt-upload__pick {
+   padding: 0;
+   border: 0;
+   background: none;
+   color: #ff5d47;
+   font: inherit;
+   text-decoration: underline;
+   text-transform: uppercase;
+   cursor: pointer;
+}
+
+.jt-upload__types {
+   color: #5d5d5d;
+   font-size: 15px;
+}
+
+.jt-upload__note {
+   margin: 10px 0 0 !important;
+   color: #e5484d;
+   font-size: 14px;
+   line-height: 20px;
+}
+
+.jt-upload__note[hidden] {
+   display: none;
+}
+
+.jt-upload__list {
+   margin: 14px 0 0;
+   padding: 0;
+   list-style: none;
+}
+
+.jt-upload__item {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   padding: 6px 0;
+   text-align: left;
+}
+
+.jt-upload__icon {
+   flex: none;
+   color: #1e1e1e;
+}
+
+.jt-upload__main {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   gap: 4px;
+   min-width: 0;
+}
+
+.jt-upload__name {
+   overflow: hidden;
+   font-size: 13px;
+   line-height: 16px;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.jt-upload__track {
+   display: block;
+   height: 4px;
+   overflow: hidden;
+   border-radius: 2px;
+   background: #e4e4e4;
+}
+
+.jt-upload__bar {
+   display: block;
+   width: 0;
+   height: 100%;
+   background: #ff5d47;
+   transition: width 0.2s ease;
+}
+
+.jt-upload__percent {
+   flex: none;
+   min-width: 40px;
+   font-size: 14px;
+   font-weight: 600;
+   text-align: right;
+}
+
+.jt-upload__item.is-error .jt-upload__percent,
+.jt-upload__item.is-error .jt-upload__name {
+   color: #e5484d;
+}
+
+.jt-upload__item.is-error .jt-upload__bar {
+   background: #e5484d;
+}
+
+.jt-upload__remove {
+   flex: none;
+   width: 28px;
+   height: 28px;
+   padding: 0;
+   border: 0;
+   background: none;
+   color: #1e1e1e;
+   cursor: pointer;
+}
+
+.jt-upload__remove:hover {
+   color: #e5484d;
+}
+
+/* ---------- Cargo responsive ----------
+   1199px and below: wide fields take the full row of the 2-column grid, the
+   dimension row wraps (Qty on its own line) and the tick boxes use 3 columns.
+   767px and below: one column, full-width UN box and smaller upload title. */
+@media (max-width: 1199px) {
+   .jt-popup .jt-field--wide2 {
+      grid-column: 1 / -1;
+   }
+
+   .jt-dims__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+
+   .jt-qty {
+      grid-column: 1 / -1;
+   }
+
+   .jt-handling .jt-checks {
+      grid-template-columns: repeat(3, max-content);
+   }
+}
+
+@media (max-width: 767px) {
+   .jt-dims__row {
+      grid-template-columns: minmax(0, 1fr);
+   }
+
+   .jt-handling .jt-checks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+   }
+
+   .jt-check {
+      font-size: 14px;
+      line-height: 20px;
+   }
+
+   .jt-check span::before {
+      margin-top: 1px;
+   }
+
+   .jt-popup .jt-un {
+      width: 100%;
+   }
+
+   .jt-upload__title {
+      font-size: 22px;
+   }
+
+   .jt-upload__text {
+      font-size: 15px;
+      line-height: 22px;
+   }
+
+   .jt-add-piece {
+      width: 100%;
+      font-size: 15px;
+   }
+
+   .jt-dd--unit {
+      width: 100%;
+   }
+}
