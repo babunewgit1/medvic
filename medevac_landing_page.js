@@ -1003,14 +1003,29 @@
          it clearly matches. Everything stays editable. */
       let search = null;
 
+      /* A new search overwrites a value only while it is empty or still the one
+         the last search put there, so the user's own edits are never lost but an
+         old city, country, timing or preset does not stay behind. */
+      const autoFilled = {};
+      const autoFill = (key, current, next, apply) => {
+         if (current && current !== autoFilled[key]) return;
+         apply(next);
+         autoFilled[key] = next;
+      };
+
       const fillBlock = (key, airport) => {
          if (!airport) return;
          airports[key].set(airport);
          const city = textInput(`medevac_${key}_city`);
-         if (city && !city.value.trim()) city.value = airport.city || "";
+         if (city) {
+            autoFill(`${key}_city`, city.value.trim(), airport.city || "", (value) => {
+               city.value = value;
+               city.closest(".jt-field")?.classList.remove("has-error");
+            });
+         }
          const code = countryCodeFor(airport.country);
          const country = countries[`medevac_${key}_country`];
-         if (code && country && !country.value) country.select(code);
+         if (code && country) autoFill(`${key}_country`, country.value?.code, code, (value) => country.select(value));
       };
 
       const open = (searchData) => {
@@ -1019,10 +1034,13 @@
             fillBlock("current", searchData.from);
             fillBlock("destination", searchData.to);
             const timing = searchData.when?.choice === "asap" ? "ASAP" : "Specific date/time";
-            if (!selects.medevac_timing.value) selects.medevac_timing.choose(timing);
+            const timingSelect = selects.medevac_timing;
+            autoFill("medevac_timing", timingSelect.value, timing, (value) => timingSelect.choose(value));
+            // Fields a preset can set; one the new transport does not cover is cleared
+            // if the previous search had set it and the user did not change it.
             const preset = TRANSPORT_PRESETS[searchData.transport] || {};
-            Object.entries(preset).forEach(([name, value]) => {
-               if (selects[name] && !selects[name].value) selects[name].choose(value);
+            new Set(Object.values(TRANSPORT_PRESETS).flatMap(Object.keys)).forEach((name) => {
+               if (selects[name]) autoFill(name, selects[name].value, preset[name] || "", (value) => selects[name].choose(value));
             });
          }
          lastFocus = document.activeElement;
@@ -1080,9 +1098,17 @@
       emailInput.addEventListener("input", () => clearFieldError(emailField));
       phoneInput.addEventListener("input", () => clearFieldError(phoneField));
 
+      /* The number in E.164. When the user already typed an international number
+         ("+1 555..." or "001 555..."), it is used as typed instead of adding the
+         selected country code a second time. Otherwise leading zeros are dropped
+         and the selected code is added in front. */
       const phoneE164 = () => {
-         const digits = phoneInput.value.replace(/\D/g, "").replace(/^0+/, "");
-         return digits ? `+${phoneCountry?.dial || ""}${digits}` : "";
+         const raw = phoneInput.value.trim();
+         const digits = raw.replace(/\D/g, "");
+         if (!digits) return "";
+         if (raw.startsWith("+")) return `+${digits}`;
+         if (digits.startsWith("00")) return `+${digits.replace(/^00/, "")}`;
+         return `+${phoneCountry?.dial || ""}${digits.replace(/^0+/, "")}`;
       };
 
       const verifyEmailPhone = async () => {
