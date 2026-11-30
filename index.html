@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Medevac Charter Search Bar</title>
+      <link rel="stylesheet" href="medevac_style.css" />
+      <!-- Demo page only. In Webflow the site's own font is used. -->
+      <style>
+         body {
+            margin: 0;
+            font-family:
+               system-ui,
+               -apple-system,
+               "Segoe UI",
+               sans-serif;
+            background: #f4f6f8;
+         }
+         .demo-section {
+            padding: 80px 20px 120px;
+         }
+         .demo-section--banner {
+            background: linear-gradient(#ddf1fc, #eef3f6);
+         }
+         .demo-container {
+            max-width: 1445px;
+            margin: 0 auto;
+         }
+         .demo-title {
+            margin: 0 0 24px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+         }
+      </style>
+      <script src="https://cdn.jsdelivr.net/npm/algoliasearch@4.14.3/dist/algoliasearch.umd.js"></script>
+      <script src="medevac_landing_page.js" defer></script>
+   </head>
+   <body>
+      <div class="demo-section demo-section--banner">
+         <div class="demo-container">
+            <h1 class="demo-title">Request a Medical Flight</h1>
+            <!-- ============ SEARCH BAR: copy for every bar on the page ============ -->
+            <section class="medevac_charter_search">
+               <div class="grpc_wrapper">
+                  <form class="jt-search" novalidate>
+                     <div class="jt-search__body">
+                        <div class="jt-search__fields"></div>
+
+                        <div class="jt-search__end">
+                           <button class="jt-search__submit" type="submit">
+                              Request Medical Flight
+                           </button>
+                        </div>
+                     </div>
+                  </form>
+               </div>
+            </section>
+            <!-- ============ END SEARCH BAR ============ -->
+         </div>
+      </div>
+
+      <div class="demo-section">
+         <div class="demo-container">
+            <h2 class="demo-title">Need to Arrange Medical Transportation?</h2>
+            <section class="medevac_charter_search">
+               <div class="grpc_wrapper">
+                  <form class="jt-search" novalidate>
+                     <div class="jt-search__body">
+                        <div class="jt-search__fields"></div>
+
+                        <div class="jt-search__end">
+                           <button class="jt-search__submit" type="submit">
+                              Request Medical Flight
+                           </button>
+                        </div>
+                     </div>
+                  </form>
+               </div>
+            </section>
+         </div>
+      </div>
+
+      <!-- ============ MEDEVAC POPUP: copy once per page (one popup serves every search bar) ============ -->
+      <div
+         class="jt-popup"
+         hidden
+         role="dialog"
+         aria-modal="true"
+         aria-label="Help us understand the transport requirement"
+      >
+         <div class="jt-popup__dialog" tabindex="-1">
+            <button
+               class="jt-popup__close"
+               type="button"
+               data-popup-close
+               aria-label="Close"
+            >
+               <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+               >
+                  <path d="M2 2l14 14M16 2 2 16" />
+               </svg>
+            </button>
+
+            <form class="jt-popup__form" novalidate>
+               <h2 class="jt-popup__title">
+                  Help us understand the <strong>transport requirement</strong>
+               </h2>
+               <p class="jt-popup__subtitle">
+                  We'll use these details to identify the most appropriate
+                  aircraft and charter options.
+               </p>
+
+               <div class="jt-popup__divider">
+                  <span>Current Location <b>+</b></span>
+               </div>
+               <div class="jt-popup__grid">
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Hospital/facility Name</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="text"
+                        name="medevac_current_hospital_facility"
+                        placeholder="Type"
+                     />
+                  </div>
+                  <div class="jt-field jt-field--text">
+                     <span class="jt-field__label">City</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="text"
+                        name="medevac_current_city"
+                        placeholder="Type"
+                        autocomplete="address-level2"
+                     />
+                  </div>
+                  <div
+                     class="jt-field jt-field--country is-required"
+                     data-name="medevac_current_country"
+                  >
+                     <span class="jt-field__label">Country</span>
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <div class="jt-dd jt-dd--find"></div>
+                  </div>
+                  <!-- Nearest Airport if known: Algolia field built by the script -->
+                  <div
+                     data-airport-slot="current"
+                     data-label="Nearest Airport if known"
+                  ></div>
+               </div>
+
+               <div class="jt-popup__divider">
+                  <span>Destination <b>+</b></span>
+               </div>
+               <div class="jt-popup__grid">
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Hospital/facility Name</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="text"
+                        name="medevac_destination_hospital_facility"
+                        placeholder="Type"
+                     />
+                  </div>
+                  <div class="jt-field jt-field--text">
+                     <span class="jt-field__label">City</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="text"
+                        name="medevac_destination_city"
+                        placeholder="Type"
+                        autocomplete="address-level2"
+                     />
+                  </div>
+                  <div
+                     class="jt-field jt-field--country is-required"
+                     data-name="medevac_destination_country"
+                  >
+                     <span class="jt-field__label">Country</span>
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <div class="jt-dd jt-dd--find"></div>
+                  </div>
+                  <!-- Nearest Airport if known: Algolia field built by the script -->
+                  <div
+                     data-airport-slot="destination"
+                     data-label="Nearest Airport if known"
+                  ></div>
+               </div>
+               <div class="jt-popup__grid">
+                  <div
+                     class="jt-field jt-select is-required"
+                     data-name="medevac_timing"
+                  >
+                     <span class="jt-field__label">Timing</span>
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">ASAP</li>
+                        <li class="jt-option">Specific date/time</li>
+                        <li class="jt-option">Flexible</li>
+                     </ul>
+                  </div>
+                  <div
+                     class="jt-field jt-select is-required"
+                     data-name="medevac_patient_mobility"
+                  >
+                     <span class="jt-field__label">Patient Mobility</span>
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">Walking independently</li>
+                        <li class="jt-option">Wheelchair</li>
+                        <li class="jt-option">Stretcher</li>
+                        <li class="jt-option">Bed-to-bed transport required</li>
+                        <li class="jt-option">Unknown</li>
+                     </ul>
+                  </div>
+                  <div
+                     class="jt-field jt-select is-required jt-field--wide2"
+                     data-name="medevac_medical_support_requirement"
+                  >
+                     <span class="jt-field__label"
+                        >Medical Support Requirement</span
+                     >
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">
+                           No onboard medical support requested
+                        </li>
+                        <li class="jt-option">Medical escort</li>
+                        <li class="jt-option">Nurse</li>
+                        <li class="jt-option">Paramedic</li>
+                        <li class="jt-option">Physician</li>
+                        <li class="jt-option">Critical care transport</li>
+                        <li class="jt-option">
+                           Not sure / require recommendation
+                        </li>
+                     </ul>
+                  </div>
+               </div>
+
+               <div class="jt-popup__divider">
+                  <span>Other Requirements <b>+</b></span>
+               </div>
+               <div class="jt-checks">
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Oxygen"
+                     /><span>Oxygen</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Ventilator"
+                     /><span>Ventilator</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="IV"
+                     /><span>IV</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Cardiac monitoring"
+                     /><span>Cardiac monitoring</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Isolation considerations"
+                     /><span>Isolation considerations</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Bariatric transport"
+                     /><span>Bariatric transport</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Ground ambulance coordination"
+                     /><span>Ground ambulance coordination</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Companion passenger(s)"
+                     /><span>Companion passenger(s)</span></label
+                  >
+                  <label class="jt-check"
+                     ><input
+                        type="checkbox"
+                        name="medevac_other_medical_requirements"
+                        value="Other"
+                     /><span>Other</span></label
+                  >
+               </div>
+               <div class="jt-field jt-field--text jt-other-text" hidden>
+                  <span class="jt-field__label">Describe your requirement</span>
+                  <textarea
+                     class="jt-field__box jt-field__control"
+                     name="medevac_other_requirements"
+                     rows="3"
+                     placeholder="Describe your requirement"
+                  ></textarea>
+               </div>
+
+               <div class="jt-medinfo">
+                  <svg
+                     class="jt-medinfo__icon"
+                     viewBox="0 0 34 34"
+                     fill="none"
+                     stroke="#ff5d47"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true"
+                  >
+                     <rect x="5" y="4" width="24" height="26" rx="3" />
+                     <path d="M12 4v4h10V4M17 13v8M13 17h8" />
+                  </svg>
+                  <div>
+                     <p class="jt-medinfo__title">
+                        Important Medical Information
+                     </p>
+                     <p class="jt-medinfo__text">
+                        Please provide only information relevant to determining
+                        transportation requirements.<br />Do not submit
+                        unnecessary medical records through this form.
+                     </p>
+                  </div>
+               </div>
+
+               <div class="jt-counter" data-start="0">
+                  <span class="jt-counter__label">Companion Passengers</span>
+                  <button
+                     class="jt-counter__step"
+                     type="button"
+                     data-step="-1"
+                     aria-label="Remove a companion"
+                  >
+                     &minus;
+                  </button>
+                  <span class="jt-counter__value" aria-live="polite">0</span>
+                  <button
+                     class="jt-counter__step"
+                     type="button"
+                     data-step="1"
+                     aria-label="Add a companion"
+                  >
+                     +
+                  </button>
+               </div>
+
+               <div class="jt-popup__divider">
+                  <span>Contact Details <b>+</b></span>
+               </div>
+               <div class="jt-popup__grid">
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">First Name</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="text"
+                        name="medevac_contact_first_name"
+                        placeholder="Type"
+                        autocomplete="given-name"
+                     />
+                  </div>
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Last Name</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="text"
+                        name="medevac_contact_last_name"
+                        placeholder="Type"
+                        autocomplete="family-name"
+                     />
+                  </div>
+                  <div
+                     class="jt-field jt-select is-required"
+                     data-name="medevac_contact_releationship_to_patient"
+                  >
+                     <span class="jt-field__label"
+                        >Relationship to Patient</span
+                     >
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">Self / Patient</li>
+                        <li class="jt-option">Spouse</li>
+                        <li class="jt-option">Father</li>
+                        <li class="jt-option">Mother</li>
+                        <li class="jt-option">Son</li>
+                        <li class="jt-option">Daughter</li>
+                        <li class="jt-option">Brother</li>
+                        <li class="jt-option">Sister</li>
+                        <li class="jt-option">Grandfather</li>
+                        <li class="jt-option">Grandmother</li>
+                        <li class="jt-option">Other Family Member</li>
+                        <li class="jt-option">Friend</li>
+                        <li class="jt-option">Healthcare Professional</li>
+                        <li class="jt-option">Other</li>
+                     </ul>
+                  </div>
+                  <div
+                     class="jt-field jt-field--phone is-required"
+                     data-default-country="US"
+                  >
+                     <span class="jt-field__label">Phone</span>
+                     <div class="jt-phone">
+                        <button
+                           class="jt-phone__code"
+                           type="button"
+                           aria-haspopup="listbox"
+                           aria-expanded="false"
+                           aria-label="Country code"
+                        >
+                           <img
+                              class="jt-phone__flag"
+                              alt=""
+                              width="20"
+                              height="14"
+                           />
+                           <span class="jt-phone__dial">+1</span>
+                        </button>
+                        <input
+                           class="jt-phone__input"
+                           type="tel"
+                           name="medevac_contact_phone"
+                           autocomplete="tel-national"
+                           aria-label="Phone number"
+                        />
+                     </div>
+                     <div class="jt-dd jt-dd--find"></div>
+                  </div>
+
+                  <div class="jt-field jt-field--text is-required">
+                     <span class="jt-field__label">Email</span>
+                     <input
+                        class="jt-field__box jt-field__control"
+                        type="email"
+                        name="medevac_contact_email"
+                        placeholder="Type"
+                        autocomplete="email"
+                     />
+                  </div>
+                  <div
+                     class="jt-field jt-field--country is-required"
+                     data-name="medevac_contact_country"
+                  >
+                     <span class="jt-field__label">Country</span>
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <div class="jt-dd jt-dd--find"></div>
+                  </div>
+                  <div class="jt-field jt-field--radios">
+                     <span class="jt-field__label">Preferred contact:</span>
+                     <div
+                        class="jt-radios"
+                        role="radiogroup"
+                        aria-label="Preferred contact"
+                     >
+                        <label class="jt-radio"
+                           ><input
+                              type="radio"
+                              name="medevac_contact_preferred_contact"
+                              value="Phone"
+                              checked
+                           /><span>Phone</span></label
+                        >
+                        <label class="jt-radio"
+                           ><input
+                              type="radio"
+                              name="medevac_contact_preferred_contact"
+                              value="SMS"
+                           /><span>SMS</span></label
+                        >
+                        <label class="jt-radio"
+                           ><input
+                              type="radio"
+                              name="medevac_contact_preferred_contact"
+                              value="Email"
+                           /><span>Email</span></label
+                        >
+                     </div>
+                  </div>
+                  <div
+                     class="jt-field jt-select"
+                     data-name="medevac_contact_organization"
+                  >
+                     <span class="jt-field__label"
+                        >Organization, if applicable</span
+                     >
+                     <button
+                        class="jt-field__box"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                     >
+                        <span class="jt-field__value is-placeholder"
+                           >Select</span
+                        >
+                     </button>
+                     <ul class="jt-dd jt-dd--select" role="listbox">
+                        <li class="jt-option">Hospital</li>
+                        <li class="jt-option">Assistance Company</li>
+                        <li class="jt-option">Insurer</li>
+                        <li class="jt-option">Government</li>
+                        <li class="jt-option">Employer</li>
+                        <li class="jt-option">Other</li>
+                     </ul>
+                  </div>
+               </div>
+
+               <label class="jt-consent">
+                  <input
+                     class="jt-consent__input"
+                     type="checkbox"
+                     name="consent"
+                  />
+                  <span class="jt-consent__box" aria-hidden="true"></span>
+                  <span class="jt-consent__text"
+                     >By submitting this request, you authorize Jettly to
+                     contact you regarding your charter requirements.</span
+                  >
+               </label>
+
+               <button
+                  class="jt-popup__submit"
+                  type="submit"
+                  aria-disabled="true"
+               >
+                  Submit Medical Flight Request
+               </button>
+            </form>
+         </div>
+      </div>
+      <!-- ============ END MEDEVAC POPUP ============ -->
+   </body>
+</html>
