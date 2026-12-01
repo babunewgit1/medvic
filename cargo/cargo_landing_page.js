@@ -24,9 +24,12 @@
 
    const VERIFY_URL = "https://operators-dashboard.bubbleapps.io/api/1.1/wf/email_phone_verification";
 
-   // Bubble's file upload endpoint. It returns the stored file's URL, which is what
-   // cargo_uploaded_files receives (a list of file URLs).
-   const FILE_UPLOAD_URL = "https://operators-dashboard.bubbleapps.io/fileupload";
+   // File upload through Bubble's Data API ("Webflow Uploads" type):
+   // 1. POST the file (base64) to FILE_UPLOAD_URL, which returns the new record's id.
+   // 2. GET FILE_UPLOAD_URL/{id}, which returns the stored file's URL (file_file).
+   // The URLs are sent as cargo_uploaded_files (a list of file URLs).
+   const FILE_UPLOAD_URL = "https://jettly.com/api/1.1/obj/Webflow%20Uploads";
+   const FILE_UPLOAD_TOKEN = "3985f224a2ac4e4962a62e35c11f9d6c";
    const FILE_TYPES = [".pdf", ".xlsx", ".xls", ".csv", ".jpg", ".jpeg", ".png", ".docx"];
    const MAX_FILE_MB = 10;
    const MAX_FILES = 10;
@@ -1386,26 +1389,50 @@
          };
          entry.status = "uploading";
          entry.item.classList.remove("is-error");
+         // Step 1: create the upload record (the progress bar follows this request)
+         const createRecord = (contents) =>
+            new Promise((resolve, reject) => {
+               const xhr = new XMLHttpRequest();
+               entry.xhr = xhr;
+               xhr.open("POST", FILE_UPLOAD_URL);
+               xhr.setRequestHeader("Content-Type", "application/json");
+               xhr.setRequestHeader("Authorization", `Bearer ${FILE_UPLOAD_TOKEN}`);
+               xhr.upload.onprogress = (event) => {
+                  if (event.lengthComputable) setProgress(Math.min(95, Math.round((event.loaded / event.total) * 95)));
+               };
+               xhr.onload = () => {
+                  let id = "";
+                  try {
+                     id = JSON.parse(xhr.responseText).id || "";
+                  } catch {
+                     id = "";
+                  }
+                  if (xhr.status >= 200 && xhr.status < 300 && id) resolve(id);
+                  else reject(new Error(`Upload HTTP ${xhr.status}`));
+               };
+               xhr.onerror = () => reject(new Error("Network error"));
+               xhr.send(JSON.stringify({ file_file: { filename: entry.file.name, contents } }));
+            });
+
+         // Step 2: read the record back to get the stored file's URL
+         const fetchUrl = (id) =>
+            fetch(`${FILE_UPLOAD_URL}/${id}`, { headers: { Authorization: `Bearer ${FILE_UPLOAD_TOKEN}` } })
+               .then((response) => {
+                  if (!response.ok) throw new Error(`URL HTTP ${response.status}`);
+                  return response.json();
+               })
+               .then((json) => {
+                  const url = json?.response?.file_file || "";
+                  if (!url) throw new Error("No file URL returned");
+                  return url.startsWith("//") ? `https:${url}` : url;
+               });
+
          entry.promise = readAsBase64(entry.file)
-            .then(
-               (contents) =>
-                  new Promise((resolve, reject) => {
-                     const xhr = new XMLHttpRequest();
-                     entry.xhr = xhr;
-                     xhr.open("POST", FILE_UPLOAD_URL);
-                     xhr.setRequestHeader("Content-Type", "application/json");
-                     xhr.upload.onprogress = (event) => {
-                        if (event.lengthComputable) setProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
-                     };
-                     xhr.onload = () => {
-                        const url = xhr.responseText.trim().replace(/^"|"$/g, "");
-                        if (xhr.status >= 200 && xhr.status < 300 && url) resolve(url.startsWith("//") ? `https:${url}` : url);
-                        else reject(new Error(`HTTP ${xhr.status}`));
-                     };
-                     xhr.onerror = () => reject(new Error("Network error"));
-                     xhr.send(JSON.stringify({ name: entry.file.name, contents, private: false }));
-                  }),
-            )
+            .then(createRecord)
+            .then((id) => {
+               if (entry.status === "removed") throw new Error("Removed");
+               return fetchUrl(id);
+            })
             .then((url) => {
                entry.url = url;
                entry.status = "done";
