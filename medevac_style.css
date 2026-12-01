@@ -1668,12 +1668,14 @@ html.jt-popup-lock {
 }
 
 /* ---------- Other requirements ----------
-   Tick boxes in a 5-column grid (3 on tablets, 2 on phones), and the
-   "Describe your requirement" box that shows while Other is ticked. */
+   Tick boxes in as many 220px-wide columns as fit the popup (5 on a wide
+   screen, fewer on smaller ones, 2 on phones), so they never run past the
+   popup's edge; a long label wraps inside its column. Also the "Describe your
+   requirement" box that shows while Other is ticked. */
 .jt-checks {
    display: grid;
-   grid-template-columns: repeat(5, max-content);
-   gap: 12px 50px;
+   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+   gap: 12px 30px;
    margin: 0 0 20px;
    padding: 0 0 0 10px;
 }
@@ -1891,10 +1893,6 @@ html.jt-popup-lock {
 @media (max-width: 1199px) {
    .jt-popup .jt-field--wide2 {
       grid-column: 1 / -1;
-   }
-
-   .jt-checks {
-      grid-template-columns: repeat(3, max-content);
    }
 }
 
