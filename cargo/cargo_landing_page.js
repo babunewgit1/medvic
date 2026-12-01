@@ -1336,10 +1336,14 @@
          row.append(qty.element, length.field, width.field, height.field, weight.field);
          const entry = { row, qty, length, width, height, weight };
          if (dimRows.length) {
+            // Square × button beside Weight on desktop, "Remove" text under the row
+            // on tablets and phones (the CSS shows one or the other)
             const remove = el("button", "jt-dims__remove");
             remove.type = "button";
             remove.setAttribute("aria-label", "Remove this piece");
-            remove.innerHTML = "&times;";
+            remove.innerHTML = `
+               <svg class="jt-dims__remove-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>
+               <span class="jt-dims__remove-text">Remove</span>`;
             remove.addEventListener("click", () => {
                dimRows.splice(dimRows.indexOf(entry), 1);
                row.remove();

@@ -1824,11 +1824,13 @@ html.jt-popup-lock {
 
 /* ---------- Dimensions ----------
    One row per piece type: Qty counter, Length, Width, Height and Weight, and a
-   remove button on every extra row. "+ Add another piece" sits under the rows. */
+   remove button on every extra row. Every row keeps a 50px column at the end
+   for that button, so the fields line up across rows. "+ Add another piece"
+   sits under the rows. */
 .jt-dims__row {
    position: relative;
    display: grid;
-   grid-template-columns: 230px repeat(4, minmax(0, 1fr));
+   grid-template-columns: 230px repeat(4, minmax(0, 1fr)) 50px;
    gap: 16px 18px;
    align-items: start;
 }
@@ -1865,6 +1867,7 @@ html.jt-popup-lock {
    min-width: 40px;
    height: 40px;
    font-size: 22px;
+   padding-top: 6px;
 }
 
 .jt-qty .jt-counter__value {
@@ -1873,29 +1876,38 @@ html.jt-popup-lock {
    font-weight: 700;
 }
 
+/* Remove button: a 50 x 50 square beside Weight, level with the input boxes
+   (below the 33px label space). Turns orange on hover. */
 .jt-dims__remove {
-   position: absolute;
-   top: 24px;
-   right: -4px;
-   width: 26px;
-   height: 26px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 50px;
+   height: 50px;
+   margin-top: 33px;
    padding: 0;
    border: 1px solid #5d5d5d;
-   border-radius: 50%;
+   border-radius: 10px;
    background: #ffffff;
    color: #1e1e1e;
-   font-size: 18px;
-   line-height: 1;
+   font-family: inherit;
    cursor: pointer;
+   transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
 }
 
-.jt-dims__row + .jt-dims__row .jt-dims__remove {
-   top: 30px;
-}
-
-.jt-dims__remove:hover {
+.jt-dims__remove:hover,
+.jt-dims__remove:focus-visible {
    border-color: #ff5d47;
-   color: #ff5d47;
+   background: #ff5d47;
+   color: #ffffff;
+   outline: 0;
+}
+
+.jt-dims__remove-text {
+   display: none;
 }
 
 .jt-add-piece {
@@ -2136,6 +2148,31 @@ html.jt-popup-lock {
 
    .jt-qty {
       grid-column: 1 / -1;
+   }
+
+   /* The × square becomes a "Remove" text button under the row */
+   .jt-dims__remove {
+      grid-column: 1 / -1;
+      justify-self: start;
+      width: auto;
+      height: auto;
+      margin-top: 0;
+      padding: 8px 16px;
+      border-color: #ff5d47;
+      border-radius: 6px;
+      color: #ff5d47;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+   }
+
+   .jt-dims__remove-icon {
+      display: none;
+   }
+
+   .jt-dims__remove-text {
+      display: inline;
    }
 
    .jt-handling .jt-checks {
